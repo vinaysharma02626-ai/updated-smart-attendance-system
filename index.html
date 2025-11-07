@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Attendance System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin: 0;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+            border-bottom: 2px solid #ddd;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-button.active {
+            border-bottom-color: #1e40af;
+            color: #1e40af;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .card h3 {
+            font-size: 2em;
+            margin: 0;
+        }
+
+        .card p {
+            margin: 5px 0 0 0;
+        }
+
+        .card.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .card.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .card.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e40af;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #1e40af;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3a8a;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        table thead {
+            background: #1e40af;
+            color: white;
+        }
+
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .checkbox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-item {
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .checkbox-item:hover {
+            border-color: #1e40af;
+            background: #f0f7ff;
+        }
+
+        .checkbox-item input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #6ee7b7;
+            display: block;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border: 2px solid #fca5a5;
+            display: block;
+        }
+
+        h2 {
+            color: #1e40af;
+            margin: 20px 0 10px 0;
+        }
+
+        h3 {
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            table th, table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Smart Attendance System</h1>
+            <p>Student & Attendance Management</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab(event, 'dashboard')">📈 Dashboard</button>
+            <button class="tab-button" onclick="openTab(event, 'students')">👥 Students</button>
+            <button class="tab-button" onclick="openTab(event, 'subjects')">📚 Subjects</button>
+            <button class="tab-button" onclick="openTab(event, 'attendance')">✓ Attendance</button>
+            <button class="tab-button" onclick="openTab(event, 'analytics')">📊 Analytics</button>
+        </div>
+
+        <div class="content">
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard" class="tab-content active">
+                <h2>Dashboard Overview</h2>
+                <div class="cards-grid">
+                    <div class="card">
+                        <h3 id="totalStudentsCard">10</h3>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="card success">
+                        <h3 id="presentCard">0</h3>
+                        <p>Present Today</p>
+                    </div>
+                    <div class="card danger">
+                        <h3 id="absentCard">0</h3>
+                        <p>Absent Today</p>
+                    </div>
+                    <div class="card warning">
+                        <h3 id="subjectsCard">5</h3>
+                        <p>Total Subjects</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENTS TAB -->
+            <div id="students" class="tab-content">
+                <h2>Manage Students</h2>
+                <h3>Add New Student</h3>
+                <div class="form-group">
+                    <input type="text" id="studentName" placeholder="Student Name">
+                    <input type="text" id="studentRoll" placeholder="Roll Number">
+                    <input type="email" id="studentEmail" placeholder="Email">
+                    <select id="studentSection">
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                <button class="btn-success" onclick="addStudent()">Add Student</button>
+                <div class="message" id="studentMsg"></div>
+
+                <h2>Student List</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Section</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+
+            <!-- SUBJECTS TAB -->
+            <div id="subjects" class="tab-content">
+                <h2>Manage Subjects</h2>
+                <h3>Add New Subject</h3>
+                <div class="form-group">
+                    <input type="text" id="subjectCode" placeholder="Code (DS)">
+                    <input type="text" id="subjectName" placeholder="Subject Name">
+                    <input type="number" id="subjectCredits" placeholder="Credits" min="1" max="4">
+                </div>
+                <button class="btn-success" onclick="addSubject()">Add Subject</button>
+                <div class="message" id="subjectMsg"></div>
+
+                <h2>Subject List</h2>
+                <div id="subjectTable"></div>
+            </div>
+
+            <!-- ATTENDANCE TAB -->
+            <div id="attendance" class="tab-content">
+                <h2>Mark Attendance</h2>
+                <div class="form-group">
+                    <input type="date" id="attDate">
+                    <select id="attSubject">
+                        <option value="">Select Subject</option>
+                    </select>
+                    <select id="attSection">
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button class="btn-primary" onclick="markAllPresent()">✓ All Present</button>
+                    <button class="btn-danger" onclick="markAllAbsent()">✗ All Absent</button>
+                    <button class="btn-primary" onclick="clearAll()">Clear All</button>
+                </div>
+
+                <h3>Select Students</h3>
+                <div class="checkbox-list" id="studentCheckboxes"></div>
+
+                <button class="btn-success" onclick="saveAttendance()" style="padding: 15px 40px; font-size: 1.1em; margin-top: 20px;">SAVE ATTENDANCE</button>
+                <div class="message" id="attendanceMsg"></div>
+            </div>
+
+            <!-- ANALYTICS TAB -->
+            <div id="analytics" class="tab-content">
+                <h2>Attendance Analytics</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Total Classes</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analyticsTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // INITIALIZE DATA
+        const app = {
+            students: [
+                {id: 1, name: 'Amit Kumar', roll: 'CSE001', email: 'amit@college.in', section: 'A'},
+                {id: 2, name: 'Dinesh Patel', roll: 'CSE002', email: 'dinesh@college.in', section: 'A'},
+                {id: 3, name: 'Rahul Singh', roll: 'CSE003', email: 'rahul@college.in', section: 'A'},
+                {id: 4, name: 'Priya Sharma', roll: 'CSE004', email: 'priya@college.in', section: 'B'},
+                {id: 5, name: 'Arjun Reddy', roll: 'CSE005', email: 'arjun@college.in', section: 'B'},
+                {id: 6, name: 'Neha Gupta', roll: 'CSE006', email: 'neha@college.in', section: 'B'},
+                {id: 7, name: 'Vivek Joshi', roll: 'CSE007', email: 'vivek@college.in', section: 'C'},
+                {id: 8, name: 'Anjali Verma', roll: 'CSE008', email: 'anjali@college.in', section: 'C'},
+                {id: 9, name: 'Karan Malhotra', roll: 'CSE009', email: 'karan@college.in', section: 'A'},
+                {id: 10, name: 'Zara Khan', roll: 'CSE010', email: 'zara@college.in', section: 'B'}
+            ],
+            subjects: [
+                {id: 1, code: 'DS', name: 'Data Structures', credits: 4},
+                {id: 2, code: 'DBMS', name: 'Database Management', credits: 4},
+                {id: 3, code: 'OS', name: 'Operating Systems', credits: 4},
+                {id: 4, code: 'CN', name: 'Computer Networks', credits: 3},
+                {id: 5, code: 'WD', name: 'Web Development', credits: 3}
+            ],
+            attendance: [],
+            nextId: 11
+        };
+
+        // TAB NAVIGATION
+        function openTab(evt, tabName) {
+            var i, tabcontent, tabbuttons;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            tabbuttons = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'students') refreshStudents();
+            if (tabName === 'subjects') refreshSubjects();
+            if (tabName === 'attendance') loadAttendance();
+            if (tabName === 'analytics') refreshAnalytics();
+        }
+
+        // DASHBOARD
+        function updateDashboard() {
+            document.getElementById('totalStudentsCard').textContent = app.students.length;
+            document.getElementById('subjectsCard').textContent = app.subjects.length;
+            const today = new Date().toISOString().split('T')[0];
+            const todayAtt = app.attendance.filter(a => a.date === today);
+            document.getElementById('presentCard').textContent = todayAtt.filter(a => a.status === 'P').length;
+            document.getElementById('absentCard').textContent = todayAtt.filter(a => a.status === 'A').length;
+        }
+
+        // STUDENTS
+        function refreshStudents() {
+            let html = '';
+            app.students.forEach(s => {
+                html += '<tr><td>' + s.roll + '</td><td>' + s.name + '</td><td>' + s.email + '</td><td>' + s.section + '</td><td><button class="btn-danger" onclick="deleteStudent(' + s.id + ')">Delete</button></td></tr>';
+            });
+            document.getElementById('studentTable').innerHTML = html || '<tr><td colspan="5" class="no-data">No students</td></tr>';
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentName').value;
+            const roll = document.getElementById('studentRoll').value;
+            const email = document.getElementById('studentEmail').value;
+            const section = document.getElementById('studentSection').value;
+
+            if (!name || !roll || !email || !section) {
+                showMsg('studentMsg', 'Fill all fields', 'error');
+                return;
+            }
+
+            if (app.students.some(s => s.roll === roll)) {
+                showMsg('studentMsg', 'Roll number exists', 'error');
+                return;
+            }
+
+            app.students.push({
+                id: app.nextId++,
+                name: name,
+                roll: roll,
+                email: email,
+                section: section
+            });
+
+            showMsg('studentMsg', 'Student added!', 'success');
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentRoll').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('studentSection').value = '';
+            refreshStudents();
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Delete student?')) {
+                app.students = app.students.filter(s => s.id !== id);
+                refreshStudents();
+            }
+        }
+
+        // SUBJECTS
+        function refreshSubjects() {
+            let html = '';
+            app.subjects.forEach(s => {
+                html += '<div style="border: 2px solid #1e40af; padding: 15px; margin: 10px 0; border-radius: 5px; background: #f0f7ff;"><h4>' + s.code + ' - ' + s.name + '</h4><p>Credits: ' + s.credits + '</p><button class="btn-danger" onclick="deleteSubject(' + s.id + ')">Delete</button></div>';
+            });
+            document.getElementById('subjectTable').innerHTML = html || '<div class="no-data">No subjects</div>';
+        }
+
+        function addSubject() {
+            const code = document.getElementById('subjectCode').value.toUpperCase();
+            const name = document.getElementById('subjectName').value;
+            const credits = parseInt(document.getElementById('subjectCredits').value);
+
+            if (!code || !name || !credits) {
+                showMsg('subjectMsg', 'Fill all fields', 'error');
+                return;
+            }
+
+            if (app.subjects.some(s => s.code === code)) {
+                showMsg('subjectMsg', 'Code exists', 'error');
+                return;
+            }
+
+            app.subjects.push({
+                id: Math.max(...app.subjects.map(s => s.id)) + 1,
+                code: code,
+                name: name,
+                credits: credits
+            });
+
+            showMsg('subjectMsg', 'Subject added!', 'success');
+            document.getElementById('subjectCode').value = '';
+            document.getElementById('subjectName').value = '';
+            document.getElementById('subjectCredits').value = '';
+            refreshSubjects();
+            loadSubjectOptions();
+        }
+
+        function deleteSubject(id) {
+            if (confirm('Delete subject?')) {
+                app.subjects = app.subjects.filter(s => s.id !== id);
+                refreshSubjects();
+                loadSubjectOptions();
+            }
+        }
+
+        function loadSubjectOptions() {
+            let html = '<option value="">Select Subject</option>';
+            app.subjects.forEach(s => {
+                html += '<option value="' + s.id + '">' + s.code + ' - ' + s.name + '</option>';
+            });
+            document.getElementById('attSubject').innerHTML = html;
+        }
+
+        // ATTENDANCE
+        function loadAttendance() {
+            document.getElementById('attDate').valueAsDate = new Date();
+            loadSubjectOptions();
+            loadStudentsForAttendance();
+        }
+
+        function loadStudentsForAttendance() {
+            const section = document.getElementById('attSection').value || 'A';
+            const students = app.students.filter(s => s.section === section);
+            let html = '';
+
+            students.forEach(s => {
+                html += '<div class="checkbox-item"><input type="checkbox" id="att_' + s.id + '"><label for="att_' + s.id + '">' + s.roll + '<br>' + s.name + '</label></div>';
+            });
+
+            document.getElementById('studentCheckboxes').innerHTML = html || '<div class="no-data">No students</div>';
+        }
+
+        function markAllPresent() {
+            document.querySelectorAll('#studentCheckboxes input').forEach(el => el.checked = true);
+        }
+
+        function markAllAbsent() {
+            document.querySelectorAll('#studentCheckboxes input').forEach(el => el.checked = false);
+        }
+
+        function clearAll() {
+            document.querySelectorAll('#studentCheckboxes input').forEach(el => el.checked = false);
+        }
+
+        function saveAttendance() {
+            const date = document.getElementById('attDate').value;
+            const subject = document.getElementById('attSubject').value;
+            const section = document.getElementById('attSection').value;
+
+            if (!date || !subject || !section) {
+                showMsg('attendanceMsg', 'Select all fields', 'error');
+                return;
+            }
+
+            const students = app.students.filter(s => s.section === section);
+            let count = 0;
+
+            students.forEach(s => {
+                const isPresent = document.getElementById('att_' + s.id).checked;
+                app.attendance.push({
+                    studentId: s.id,
+                    date: date,
+                    subject: subject,
+                    section: section,
+                    status: isPresent ? 'P' : 'A'
+                });
+                count++;
+            });
+
+            const dateObj = new Date(date).toLocaleDateString('en-IN');
+            showMsg('attendanceMsg', 'SUCCESS! ' + count + ' students marked on ' + dateObj, 'success');
+
+            document.getElementById('attDate').valueAsDate = new Date();
+            document.getElementById('attSubject').value = '';
+            document.getElementById('attSection').value = '';
+            document.getElementById('studentCheckboxes').innerHTML = '';
+        }
+
+        // ANALYTICS
+        function refreshAnalytics() {
+            let html = '';
+            app.subjects.forEach(s => {
+                const att = app.attendance.filter(a => a.subject == s.id);
+                const present = att.filter(a => a.status === 'P').length;
+                const absent = att.filter(a => a.status === 'A').length;
+                const pct = att.length ? Math.round((present / att.length) * 100) : 0;
+                html += '<tr><td>' + s.code + ' - ' + s.name + '</td><td>' + att.length + '</td><td>' + present + '</td><td>' + absent + '</td><td><strong>' + pct + '%</strong></td></tr>';
+            });
+            document.getElementById('analyticsTable').innerHTML = html || '<tr><td colspan="5" class="no-data">No data</td></tr>';
+        }
+
+        // UTILITIES
+        function showMsg(id, msg, type) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = 'message ' + type;
+            setTimeout(() => {
+                el.className = 'message';
+            }, 3000);
+        }
+
+        // INIT
+        window.onload = function() {
+            updateDashboard();
+            refreshStudents();
+            refreshSubjects();
+            loadAttendance();
+            console.log('✅ App loaded successfully');
+        };
+    </script>
+</body>
+</html>
